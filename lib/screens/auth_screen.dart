@@ -18,8 +18,8 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _emailController = TextEditingController(text: 'demo@trancuong.dev');
+  final _passwordController = TextEditingController(text: 'Test@123456');
 
   bool _isSignUp = false;
   bool _isLoading = false;

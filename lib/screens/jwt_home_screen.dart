@@ -11,6 +11,7 @@ import 'package:safekid_core/constants/theme/color_constants.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/supabase_config.dart';
+import '../network/supabase_dio_client.dart';
 import '../services/jwt_service.dart';
 
 class JwtHomeScreen extends StatefulWidget {
@@ -25,7 +26,9 @@ class JwtHomeScreen extends StatefulWidget {
 class _JwtHomeScreenState extends State<JwtHomeScreen> {
   bool _isRefreshing = false;
   bool _isLoadingJwks = false;
+  bool _isCallingDio = false;
   Map<String, dynamic>? _jwks;
+  Map<String, dynamic>? _dioUserResponse;
 
   Future<void> _refreshSession() async {
     setState(() => _isRefreshing = true);
@@ -67,6 +70,27 @@ class _JwtHomeScreenState extends State<JwtHomeScreen> {
     } finally {
       if (mounted) {
         setState(() => _isLoadingJwks = false);
+      }
+    }
+  }
+
+  Future<void> _callDioUserApi() async {
+    setState(() => _isCallingDio = true);
+    try {
+      final result = await SupabaseDioClient.instance.fetchCurrentUser();
+      if (!mounted) return;
+      setState(() => _dioUserResponse = result);
+    } on Exception catch (e) {
+      if (!mounted) return;
+      OneUiDialog.showDialogByType(
+        context: context,
+        type: dialogError,
+        title: 'Lỗi gọi API qua Dio',
+        content: e.toString(),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isCallingDio = false);
       }
     }
   }
@@ -154,6 +178,16 @@ class _JwtHomeScreenState extends State<JwtHomeScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            OneUiButton(
+              text: _isCallingDio
+                  ? 'Đang gọi /auth/v1/user...'
+                  : 'Test Dio Interceptor (/auth/v1/user)',
+              height: 44,
+              backgroundColor: const Color(0xFF0E7C66),
+              borderRadius: BorderRadius.circular(10),
+              onPress: _isCallingDio ? () {} : _callDioUserApi,
+            ),
             const SizedBox(height: 14),
             OneUiForm(
               title: 'Access Token (JWT)',
@@ -226,6 +260,16 @@ class _JwtHomeScreenState extends State<JwtHomeScreen> {
                 title: 'JWT Payload (Claims)',
                 child: SelectableText(
                   encoder.convert(decoded.payload),
+                  style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
+                ),
+              ),
+            ],
+            if (_dioUserResponse != null) ...[
+              const SizedBox(height: 14),
+              _buildSectionCard(
+                title: 'Dio Interceptor Response (/auth/v1/user)',
+                child: SelectableText(
+                  encoder.convert(_dioUserResponse),
                   style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
                 ),
               ),
