@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "Supabase JWT Auth & API (miasxiclovrfrpedsfic)",
+    "_postman_id": "a7b8c9d0-1234-4567-89ab-cdef01234567",
+    "description": "Ready-to-use Supabase Auth & JWT collection. Running 'Sign In (Password)' or 'Refresh Token' automatically saves access_token and refresh_token to environment variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Sign In (Password) -> Auto Save Tokens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) {",
+              "  pm.environment.set('access_token', json.access_token);",
+              "}",
+              "if (json.refresh_token) {",
+              "  pm.environment.set('refresh_token', json.refresh_token);",
+              "}",
+              "pm.test('Status is 200 and tokens received', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(json.access_token).to.be.a('string');",
+              "  pm.expect(json.refresh_token).to.be.a('string');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/v1/token?grant_type=password",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "v1",
+            "token"
+          ],
+          "query": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Refresh Token -> Auto Update Tokens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) {",
+              "  pm.environment.set('access_token', json.access_token);",
+              "}",
+              "if (json.refresh_token) {",
+              "  pm.environment.set('refresh_token', json.refresh_token);",
+              "}",
+              "pm.test('Token refreshed successfully', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(json.access_token).to.be.a('string');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/v1/token?grant_type=refresh_token",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "v1",
+            "token"
+          ],
+          "query": [
+            {
+              "key": "grant_type",
+              "value": "refresh_token"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Get Current User (Bearer JWT)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/v1/user",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "v1",
+            "user"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Sign Up New User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"newuser@trancuong.dev\",\n  \"password\": \"Test@123456\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/v1/signup",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "v1",
+            "signup"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Fetch Public JWKS (ECC P-256)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/v1/.well-known/jwks.json",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "v1",
+            ".well-known",
+            "jwks.json"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Data API Schema (PostgREST with JWT)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/rest/v1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Sign Out (Revoke Session)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/v1/logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "v1",
+            "logout"
+          ]
+        }
+      }
+    }
+  ]
+}
